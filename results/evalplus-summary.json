@@ -29,20 +29,6 @@
       "Mbpp/765"
     ]
   },
-  "stable193-qwen4": {
-    "raw": 0,
-    "sanitized": 37,
-    "graded": 48,
-    "planned": 48,
-    "cutoffs": []
-  },
-  "stable193-mistral": {
-    "raw": 37,
-    "sanitized": 37,
-    "graded": 48,
-    "planned": 48,
-    "cutoffs": []
-  },
   "coding_pairs": {
     "qwen4__mistral": {
       "both_correct": 35,
@@ -67,14 +53,6 @@
       "median_paired_ratio": 4.739868513977904,
       "median_a_decode_tps": 46.98815521901851,
       "median_b_decode_tps": 12.463560623986623
-    },
-    "stable193-qwen4__stable193-mistral": {
-      "both_correct": 34,
-      "median_a_s": 3.766984395449981,
-      "median_b_s": 10.681323374970816,
-      "median_paired_ratio": 2.9757404889012737,
-      "median_a_decode_tps": 56.628810121897445,
-      "median_b_decode_tps": 20.583457287422853
     }
   },
   "evidence": "Every complete raw and sanitized grade linked to exact recorded model response, official sanitized provenance, frozen task prompt IDs. Base+Plus strict pass. Cutoffs unscored."

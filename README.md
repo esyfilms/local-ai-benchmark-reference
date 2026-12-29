@@ -1,6 +1,6 @@
 # Four-model local AI benchmark: report & test reference
 
-A reproducible **reference pack** for a matched single-device study on an Apple M5 Max with 48 GB unified memory (December 2026). Four open-weight models, one machine, one frozen suite. 1,028 original records and a separate 514-record Qwen/Mistral retake on official Splash 1.9.3.
+A reproducible **reference pack** for a matched single-device study on an Apple M5 Max with 48 GB unified memory (December 2026). Four open-weight models, one machine, one frozen suite. 1,028 matched task records (257 per model). This repository’s main report covers only that four-model test.
 
 | Model | Original correct / 257 | What stood out |
 |---|---:|---|
@@ -20,6 +20,6 @@ A reproducible **reference pack** for a matched single-device study on an Apple 
 - [Recipe app assignment](questions/recipe-app-brief.txt) · [prompt provenance](questions/recipe-app-prompt-note.md)
 - [Overall scores](results/overall.csv) · [Coding counts and paired timing](results/evalplus-summary.json) · [covered configurations](results/run-configurations.json)
 
-The [reference code](reference-code/) includes the original synthetic fixture/grading logic and the strict/scoped browser grader adapted only for portable Playwright and browser installation paths. In the observed matched experiment tool output cap was 12,288 tokens per turn, overriding the default in the reference code. This is not a turnkey machine-specific runner; no credentials, private logs, generated apps, screenshots or personal files are distributed. The archive is sufficient to inspect exactly which tests were chosen and how they were evaluated; upstream questions are identified rather than mirrored. External cloud models are contextual, not matched.
+The [reference code](reference-code/) includes the original synthetic fixture/grading logic and the strict/scoped browser grader adapted only for portable Playwright and browser installation paths. In the observed matched experiment tool output cap was 12,288 tokens per turn, overriding the default in the reference code. This is not a turnkey machine-specific runner; no credentials, private logs, generated apps, screenshots or personal files are distributed. The archive is sufficient to inspect exactly which tests were chosen and how they were evaluated; upstream questions are identified rather than mirrored. [External hosted benchmark context](references/external-hosted-benchmarks.md) is a standalone reference, not included in the local results.
 
 **Use responsibly:** tests include safety-critical simulated operations, not actual account access. Run code grading only in isolation. Model-specific quantization/acceleration and native reasoning settings mean this tests the local configurations, not inherent full-precision quality.
