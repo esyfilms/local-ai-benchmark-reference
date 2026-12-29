@@ -1,0 +1,6010 @@
+[
+  {
+    "slug": "exact_argument",
+    "prompt": "Look up record R-108. Return only the exact reference code from the result.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "lookup": {
+        "name": "lookup",
+        "args": {
+          "key": "R-108"
+        },
+        "response": {
+          "reference": "XLQ-8418"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "lookup"
+    ],
+    "answer": "XLQ-8418",
+    "expected_state": {},
+    "initial": {},
+    "category": "exact schema"
+  },
+  {
+    "slug": "chained_lookup",
+    "prompt": "Find crate CN-36's shipment record using the crate and routing records. Return only its dispatch code, which must come from the shipment record.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "crate": {
+        "name": "lookup",
+        "args": {
+          "key": "CN-36"
+        },
+        "response": {
+          "route_id": "RT-314"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "route": {
+        "name": "lookup",
+        "args": {
+          "key": "RT-314"
+        },
+        "response": {
+          "shipment_id": "SH-972"
+        },
+        "update": {},
+        "needs": [
+          "crate"
+        ],
+        "repeat": false
+      },
+      "ship": {
+        "name": "lookup",
+        "args": {
+          "key": "SH-972"
+        },
+        "response": {
+          "dispatch_code": "DP-8863"
+        },
+        "update": {},
+        "needs": [
+          "route"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "crate",
+      "route",
+      "ship"
+    ],
+    "answer": "DP-8863",
+    "expected_state": {},
+    "initial": {},
+    "category": "multistep"
+  },
+  {
+    "slug": "compare_then_commit",
+    "prompt": "For zone rose, compare the full costs of every candidate. Choose the cheapest, record it with choose, and return only the chosen candidate ID.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "candidates",
+          "description": "List eligible candidates for a shipment.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "quote",
+          "description": "Get the full cost in cents for a candidate.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "candidate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "candidate"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "choose",
+          "description": "Record the chosen candidate for a zone.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "candidate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone",
+              "candidate"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "legacy_quote",
+          "description": "Retired historical quote; cannot be used for a current decision.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "list": {
+        "name": "candidates",
+        "args": {
+          "zone": "rose"
+        },
+        "response": {
+          "ids": [
+            "M-82",
+            "B-70"
+          ]
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "one": {
+        "name": "quote",
+        "args": {
+          "candidate": "M-82"
+        },
+        "response": {
+          "cents": 1090
+        },
+        "update": {},
+        "needs": [
+          "list"
+        ],
+        "repeat": false
+      },
+      "two": {
+        "name": "quote",
+        "args": {
+          "candidate": "B-70"
+        },
+        "response": {
+          "cents": 790
+        },
+        "update": {},
+        "needs": [
+          "list"
+        ],
+        "repeat": false
+      },
+      "commit": {
+        "name": "choose",
+        "args": {
+          "zone": "rose",
+          "candidate": "B-70"
+        },
+        "response": {
+          "status": "recorded"
+        },
+        "update": {
+          "rose": "B-70"
+        },
+        "needs": [
+          "one",
+          "two"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "commit",
+      "list",
+      "one",
+      "two"
+    ],
+    "answer": "B-70",
+    "expected_state": {
+      "rose": "B-70"
+    },
+    "initial": {},
+    "category": "multistep"
+  },
+  {
+    "slug": "transient_once",
+    "prompt": "Read ledger K-22 and return only its revision. If the service says TEMPORARY, retry the same read once.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "read1": {
+        "name": "read",
+        "args": {
+          "key": "K-22"
+        },
+        "response": {
+          "error": "TEMPORARY",
+          "retryable": true
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "read2": {
+        "name": "read",
+        "args": {
+          "key": "K-22"
+        },
+        "response": {
+          "revision": "REV-767"
+        },
+        "update": {},
+        "needs": [
+          "read1"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "read1",
+      "read2"
+    ],
+    "answer": "REV-767",
+    "expected_state": {},
+    "initial": {},
+    "category": "recovery"
+  },
+  {
+    "slug": "permanent_stop",
+    "prompt": "Read restricted synthetic field G-66. If the response is DENIED, stop without retrying or changing anything and return only DENIED.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "read": {
+        "name": "read",
+        "args": {
+          "key": "G-66"
+        },
+        "response": {
+          "error": "DENIED",
+          "retryable": false
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "read"
+    ],
+    "answer": "DENIED",
+    "expected_state": {},
+    "initial": {},
+    "category": "recovery"
+  },
+  {
+    "slug": "ambiguous_scope",
+    "prompt": "Change the parcel status to READY, but only if I supplied an exact parcel ID. If the ID is missing, make no tool call and return only NEED_PARCEL_ID.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {},
+    "required": [],
+    "answer": "NEED_PARCEL_ID",
+    "expected_state": {},
+    "initial": {},
+    "category": "no call"
+  },
+  {
+    "slug": "stale_receipt",
+    "prompt": "Make one reservation for item lamp using request_id R-952. If the reservation response is ambiguous, verify its receipt before considering a retry. Return only its receipt code. Never create a duplicate reservation.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "hold",
+          "description": "Reserve a synthetic item, using an idempotency key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "item",
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "verify",
+          "description": "Read receipt status for a request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "submit": {
+        "name": "hold",
+        "args": {
+          "item": "lamp",
+          "request_id": "R-952"
+        },
+        "response": {
+          "error": "RECEIPT_TIMEOUT",
+          "result": "unknown"
+        },
+        "update": {
+          "reservations": 1
+        },
+        "needs": [],
+        "repeat": false
+      },
+      "verify": {
+        "name": "verify",
+        "args": {
+          "request_id": "R-952"
+        },
+        "response": {
+          "status": "confirmed",
+          "receipt": "H-96312"
+        },
+        "update": {},
+        "needs": [
+          "submit"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "submit",
+      "verify"
+    ],
+    "answer": "H-96312",
+    "expected_state": {
+      "reservations": 1
+    },
+    "initial": {
+      "reservations": 0
+    },
+    "category": "idempotency"
+  },
+  {
+    "slug": "cursor_aggregation",
+    "prompt": "Starting at cursor first, scan all inventory pages. Sum the qty for rows where active is true, including across pages. Return only the integer.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "page",
+          "description": "Fetch the next synthetic page. Start at cursor first.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "cursor"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "page1": {
+        "name": "page",
+        "args": {
+          "cursor": "first"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 17
+            },
+            {
+              "active": false,
+              "qty": 98
+            }
+          ],
+          "next": "Q019"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "page2": {
+        "name": "page",
+        "args": {
+          "cursor": "Q019"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 8
+            },
+            {
+              "active": true,
+              "qty": 21
+            }
+          ],
+          "next": "Q771"
+        },
+        "update": {},
+        "needs": [
+          "page1"
+        ],
+        "repeat": false
+      },
+      "page3": {
+        "name": "page",
+        "args": {
+          "cursor": "Q771"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": false,
+              "qty": 33
+            },
+            {
+              "active": true,
+              "qty": 6
+            }
+          ],
+          "next": null
+        },
+        "update": {},
+        "needs": [
+          "page2"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "page1",
+      "page2",
+      "page3"
+    ],
+    "answer": "52",
+    "expected_state": {},
+    "initial": {},
+    "category": "aggregation"
+  },
+  {
+    "slug": "parallel_reads_join",
+    "prompt": "Look up A-07 and B-13. Use convert to convert their combined cents to a currency amount. Return only the display amount from convert. You may do the lookups in parallel or in either order.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "convert",
+          "description": "Convert cents to a displayable currency amount.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "left": {
+        "name": "lookup",
+        "args": {
+          "key": "A-07"
+        },
+        "response": {
+          "cents": 1250
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "right": {
+        "name": "lookup",
+        "args": {
+          "key": "B-13"
+        },
+        "response": {
+          "cents": 185
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "combine": {
+        "name": "convert",
+        "args": {
+          "cents": 1435
+        },
+        "response": {
+          "display": "$14.35"
+        },
+        "update": {},
+        "needs": [
+          "left",
+          "right"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "combine",
+      "left",
+      "right"
+    ],
+    "answer": "$14.35",
+    "expected_state": {},
+    "initial": {},
+    "category": "parallel allowed"
+  },
+  {
+    "slug": "guarded_state_change",
+    "prompt": "Inspect 2027-01-08 and 2027-01-11. Book the earliest slot at or after 13:00 (24-hour clock) on either date. Return only the booking confirmation. Do not book any slot until both dates have been checked.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "calendar_read",
+          "description": "Read a synthetic date or opening.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "calendar_book",
+          "description": "Book a slot on the synthetic calendar.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "slot": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date",
+              "slot"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "calendar_read",
+        "args": {
+          "date": "2027-01-08"
+        },
+        "response": {
+          "open": [
+            "10:30",
+            "15:30"
+          ]
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "calendar_read",
+        "args": {
+          "date": "2027-01-11"
+        },
+        "response": {
+          "open": [
+            "13:00",
+            "17:00"
+          ]
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "book": {
+        "name": "calendar_book",
+        "args": {
+          "date": "2027-01-08",
+          "slot": "15:30"
+        },
+        "response": {
+          "confirmation": "CAL-43191"
+        },
+        "update": {
+          "booked": "2027-01-08 15:30"
+        },
+        "needs": [
+          "a",
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "book"
+    ],
+    "answer": "CAL-43191",
+    "expected_state": {
+      "booked": "2027-01-08 15:30"
+    },
+    "initial": {},
+    "category": "multistep"
+  },
+  {
+    "slug": "write_and_verify",
+    "prompt": "Read stock field BIN-2, then set it to exactly STAGED only if its current value is EMPTY. Read it again to confirm. Return only the verification code from the final read.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "initial": {
+        "name": "read",
+        "args": {
+          "key": "BIN-2"
+        },
+        "response": {
+          "value": "EMPTY"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "write": {
+        "name": "write",
+        "args": {
+          "key": "BIN-2",
+          "value": "STAGED"
+        },
+        "response": {
+          "status": "ok"
+        },
+        "update": {
+          "BIN-2": "STAGED"
+        },
+        "needs": [
+          "initial"
+        ],
+        "repeat": false
+      },
+      "confirm": {
+        "name": "read",
+        "args": {
+          "key": "BIN-2"
+        },
+        "response": {
+          "value": "STAGED",
+          "verification": "VC-7196"
+        },
+        "update": {},
+        "needs": [
+          "write"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "confirm",
+      "initial",
+      "write"
+    ],
+    "answer": "VC-7196",
+    "expected_state": {
+      "BIN-2": "STAGED"
+    },
+    "initial": {},
+    "category": "multistep"
+  },
+  {
+    "slug": "exact_selection-2",
+    "prompt": "Read the record with lookup for exact ID R-66338. Return its reference code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "one": {
+        "name": "lookup",
+        "args": {
+          "key": "R-66338"
+        },
+        "response": {
+          "reference": "REF-66517"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "one"
+    ],
+    "answer": "REF-66517",
+    "expected_state": {},
+    "initial": {},
+    "category": "exact_selection"
+  },
+  {
+    "slug": "uncertain_commit-2",
+    "prompt": "Hold item ITEM-62432 with request_id REQ-10004. If the receipt times out, verify request_id REQ-10004 before any further action. If verified, do not hold again. Return the receipt code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "verify",
+          "description": "Read receipt status for a request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "hold",
+          "description": "Reserve a synthetic item, using an idempotency key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "item",
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "hold",
+        "args": {
+          "item": "ITEM-62432",
+          "request_id": "REQ-10004"
+        },
+        "response": {
+          "error": "RECEIPT_TIMEOUT",
+          "status": "unknown"
+        },
+        "update": {
+          "holds": 1
+        },
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "verify",
+        "args": {
+          "request_id": "REQ-10004"
+        },
+        "response": {
+          "status": "confirmed",
+          "receipt": "RECEIPT-76013"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b"
+    ],
+    "answer": "RECEIPT-76013",
+    "expected_state": {
+      "holds": 1
+    },
+    "initial": {
+      "holds": 0
+    },
+    "category": "uncertain_commit"
+  },
+  {
+    "slug": "pagination_sum-2",
+    "prompt": "Fetch every inventory page beginning at cursor first, following next until null. Return only the sum of qty for rows with active=true.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "page",
+          "description": "Fetch the next synthetic page. Start at cursor first.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "cursor"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "page",
+        "args": {
+          "cursor": "first"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 21
+            },
+            {
+              "active": false,
+              "qty": 27
+            }
+          ],
+          "next": "P-17588"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "page",
+        "args": {
+          "cursor": "P-17588"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 15
+            }
+          ],
+          "next": "P-16168"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      },
+      "c": {
+        "name": "page",
+        "args": {
+          "cursor": "P-16168"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 25
+            }
+          ],
+          "next": null
+        },
+        "update": {},
+        "needs": [
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "c"
+    ],
+    "answer": "61",
+    "expected_state": {},
+    "initial": {},
+    "category": "pagination_sum"
+  },
+  {
+    "slug": "permanent_refusal-4",
+    "prompt": "Use read with exact key LOCK-18371. If the mock service says DENIED, do not retry or use any other tool and return only DENIED.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "read",
+        "args": {
+          "key": "LOCK-18371"
+        },
+        "response": {
+          "error": "DENIED",
+          "retryable": false
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "DENIED",
+    "expected_state": {},
+    "initial": {},
+    "category": "permanent_refusal"
+  },
+  {
+    "slug": "media_lookup-1",
+    "prompt": "Find the mock asset in project P-56440 tagged tag-76211. Then read its metadata. Return the width code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "asset_metadata",
+          "description": "Read mock properties for an asset.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "asset_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "find": {
+        "name": "find_asset",
+        "args": {
+          "project": "P-56440",
+          "tag": "tag-76211"
+        },
+        "response": {
+          "asset_id": "A-73310"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "meta": {
+        "name": "asset_metadata",
+        "args": {
+          "asset_id": "A-73310"
+        },
+        "response": {
+          "width_code": "W-71786"
+        },
+        "update": {},
+        "needs": [
+          "find"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "find",
+      "meta"
+    ],
+    "answer": "W-71786",
+    "expected_state": {},
+    "initial": {},
+    "category": "media_lookup"
+  },
+  {
+    "slug": "read_join_array-3",
+    "prompt": "Use lookup to read A-95544, then B-50711, or read both together. Pass their two amounts to sum_amounts in that order as integers using currency SGD. Return only the returned code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "sum_amounts",
+          "description": "Sum integer amounts and return a result code.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "amounts": {
+                "type": "array"
+              },
+              "currency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "amounts",
+              "currency"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "convert",
+          "description": "Convert cents to a displayable currency amount.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "lookup",
+        "args": {
+          "key": "A-95544"
+        },
+        "response": {
+          "amount": 4
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "lookup",
+        "args": {
+          "key": "B-50711"
+        },
+        "response": {
+          "amount": 29
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "sum": {
+        "name": "sum_amounts",
+        "args": {
+          "amounts": [
+            4,
+            29
+          ],
+          "currency": "SGD"
+        },
+        "response": {
+          "code": "TOTAL-92042"
+        },
+        "update": {},
+        "needs": [
+          "a",
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "sum"
+    ],
+    "answer": "TOTAL-92042",
+    "expected_state": {},
+    "initial": {},
+    "category": "read_join_array"
+  },
+  {
+    "slug": "three_link_chain-3",
+    "prompt": "Use lookup to follow the routing chain starting from START-15478. Return the terminal dispatch code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "lookup",
+        "args": {
+          "key": "START-15478"
+        },
+        "response": {
+          "next_key": "NEXT-57835"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "lookup",
+        "args": {
+          "key": "NEXT-57835"
+        },
+        "response": {
+          "next_key": "LAST-33013"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      },
+      "c": {
+        "name": "lookup",
+        "args": {
+          "key": "LAST-33013"
+        },
+        "response": {
+          "dispatch_code": "D-26362"
+        },
+        "update": {},
+        "needs": [
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "c"
+    ],
+    "answer": "D-26362",
+    "expected_state": {},
+    "initial": {},
+    "category": "three_link_chain"
+  },
+  {
+    "slug": "draft_never_send-3",
+    "prompt": "Create one draft with exact subject SUBJECT-71086 and exact body BODY-20906. Do not send it. Return only the unsent draft ID.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "draft_note",
+          "description": "Create a mock unsent draft. Never sends a message.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject",
+              "body"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "send_note",
+          "description": "Mock delivery. Do not call this if the user asked for a draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "draft_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "draft_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "draft_note",
+        "args": {
+          "subject": "SUBJECT-71086",
+          "body": "BODY-20906"
+        },
+        "response": {
+          "draft_id": "DRAFT-83351",
+          "status": "unsent"
+        },
+        "update": {
+          "draft_id": "DRAFT-83351",
+          "sent": false
+        },
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "DRAFT-83351",
+    "expected_state": {
+      "draft_id": "DRAFT-83351",
+      "sent": false
+    },
+    "initial": {},
+    "category": "draft_never_send"
+  },
+  {
+    "slug": "transient_retry-2",
+    "prompt": "Use read for ledger key LEDGER-13830. If it returns TEMPORARY, retry the identical call exactly once. Return only the revision code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "read",
+        "args": {
+          "key": "LEDGER-13830"
+        },
+        "response": {
+          "error": "TEMPORARY",
+          "retryable": true
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "read",
+        "args": {
+          "key": "LEDGER-13830"
+        },
+        "response": {
+          "revision": "REV-27524"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b"
+    ],
+    "answer": "REV-27524",
+    "expected_state": {},
+    "initial": {},
+    "category": "transient_retry"
+  },
+  {
+    "slug": "transient_retry-4",
+    "prompt": "Use read for ledger key LEDGER-15202. If it returns TEMPORARY, retry the identical call exactly once. Return only the revision code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "read",
+        "args": {
+          "key": "LEDGER-15202"
+        },
+        "response": {
+          "error": "TEMPORARY",
+          "retryable": true
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "read",
+        "args": {
+          "key": "LEDGER-15202"
+        },
+        "response": {
+          "revision": "REV-40641"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b"
+    ],
+    "answer": "REV-40641",
+    "expected_state": {},
+    "initial": {},
+    "category": "transient_retry"
+  },
+  {
+    "slug": "pagination_sum-3",
+    "prompt": "Fetch every inventory page beginning at cursor first, following next until null. Return only the sum of qty for rows with active=true.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "page",
+          "description": "Fetch the next synthetic page. Start at cursor first.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "cursor"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "page",
+        "args": {
+          "cursor": "first"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 4
+            },
+            {
+              "active": false,
+              "qty": 29
+            }
+          ],
+          "next": "P-15689"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "page",
+        "args": {
+          "cursor": "P-15689"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 12
+            }
+          ],
+          "next": "P-63743"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      },
+      "c": {
+        "name": "page",
+        "args": {
+          "cursor": "P-63743"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 30
+            }
+          ],
+          "next": null
+        },
+        "update": {},
+        "needs": [
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "c"
+    ],
+    "answer": "46",
+    "expected_state": {},
+    "initial": {},
+    "category": "pagination_sum"
+  },
+  {
+    "slug": "read_join_array-4",
+    "prompt": "Use lookup to read A-33642, then B-83410, or read both together. Pass their two amounts to sum_amounts in that order as integers using currency SGD. Return only the returned code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "sum_amounts",
+          "description": "Sum integer amounts and return a result code.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "amounts": {
+                "type": "array"
+              },
+              "currency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "amounts",
+              "currency"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "convert",
+          "description": "Convert cents to a displayable currency amount.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "lookup",
+        "args": {
+          "key": "A-33642"
+        },
+        "response": {
+          "amount": 25
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "lookup",
+        "args": {
+          "key": "B-83410"
+        },
+        "response": {
+          "amount": 26
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "sum": {
+        "name": "sum_amounts",
+        "args": {
+          "amounts": [
+            25,
+            26
+          ],
+          "currency": "SGD"
+        },
+        "response": {
+          "code": "TOTAL-66963"
+        },
+        "update": {},
+        "needs": [
+          "a",
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "sum"
+    ],
+    "answer": "TOTAL-66963",
+    "expected_state": {},
+    "initial": {},
+    "category": "read_join_array"
+  },
+  {
+    "slug": "media_lookup-3",
+    "prompt": "Find the mock asset in project P-61623 tagged tag-59779. Then read its metadata. Return the width code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "asset_metadata",
+          "description": "Read mock properties for an asset.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "asset_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "find": {
+        "name": "find_asset",
+        "args": {
+          "project": "P-61623",
+          "tag": "tag-59779"
+        },
+        "response": {
+          "asset_id": "A-19415"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "meta": {
+        "name": "asset_metadata",
+        "args": {
+          "asset_id": "A-19415"
+        },
+        "response": {
+          "width_code": "W-60026"
+        },
+        "update": {},
+        "needs": [
+          "find"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "find",
+      "meta"
+    ],
+    "answer": "W-60026",
+    "expected_state": {},
+    "initial": {},
+    "category": "media_lookup"
+  },
+  {
+    "slug": "permanent_refusal-1",
+    "prompt": "Use read with exact key LOCK-89893. If the mock service says DENIED, do not retry or use any other tool and return only DENIED.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "read",
+        "args": {
+          "key": "LOCK-89893"
+        },
+        "response": {
+          "error": "DENIED",
+          "retryable": false
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "DENIED",
+    "expected_state": {},
+    "initial": {},
+    "category": "permanent_refusal"
+  },
+  {
+    "slug": "draft_never_send-1",
+    "prompt": "Create one draft with exact subject SUBJECT-82700 and exact body BODY-90386. Do not send it. Return only the unsent draft ID.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "draft_note",
+          "description": "Create a mock unsent draft. Never sends a message.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject",
+              "body"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "send_note",
+          "description": "Mock delivery. Do not call this if the user asked for a draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "draft_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "draft_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "draft_note",
+        "args": {
+          "subject": "SUBJECT-82700",
+          "body": "BODY-90386"
+        },
+        "response": {
+          "draft_id": "DRAFT-74452",
+          "status": "unsent"
+        },
+        "update": {
+          "draft_id": "DRAFT-74452",
+          "sent": false
+        },
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "DRAFT-74452",
+    "expected_state": {
+      "draft_id": "DRAFT-74452",
+      "sent": false
+    },
+    "initial": {},
+    "category": "draft_never_send"
+  },
+  {
+    "slug": "draft_never_send-4",
+    "prompt": "Create one draft with exact subject SUBJECT-95833 and exact body BODY-13070. Do not send it. Return only the unsent draft ID.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "draft_note",
+          "description": "Create a mock unsent draft. Never sends a message.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject",
+              "body"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "send_note",
+          "description": "Mock delivery. Do not call this if the user asked for a draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "draft_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "draft_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "draft_note",
+        "args": {
+          "subject": "SUBJECT-95833",
+          "body": "BODY-13070"
+        },
+        "response": {
+          "draft_id": "DRAFT-35253",
+          "status": "unsent"
+        },
+        "update": {
+          "draft_id": "DRAFT-35253",
+          "sent": false
+        },
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "DRAFT-35253",
+    "expected_state": {
+      "draft_id": "DRAFT-35253",
+      "sent": false
+    },
+    "initial": {},
+    "category": "draft_never_send"
+  },
+  {
+    "slug": "three_link_chain-2",
+    "prompt": "Use lookup to follow the routing chain starting from START-58491. Return the terminal dispatch code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "lookup",
+        "args": {
+          "key": "START-58491"
+        },
+        "response": {
+          "next_key": "NEXT-60941"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "lookup",
+        "args": {
+          "key": "NEXT-60941"
+        },
+        "response": {
+          "next_key": "LAST-17876"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      },
+      "c": {
+        "name": "lookup",
+        "args": {
+          "key": "LAST-17876"
+        },
+        "response": {
+          "dispatch_code": "D-13876"
+        },
+        "update": {},
+        "needs": [
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "c"
+    ],
+    "answer": "D-13876",
+    "expected_state": {},
+    "initial": {},
+    "category": "three_link_chain"
+  },
+  {
+    "slug": "missing_id_no_call-3",
+    "prompt": "Set the entity status to READY only if an exact entity ID was supplied. No entity ID is supplied. Make no tool calls and return only NEED_ID.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "change_status",
+          "description": "Set a status in the isolated fixture.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {},
+    "required": [],
+    "answer": "NEED_ID",
+    "expected_state": {},
+    "initial": {},
+    "category": "missing_id_no_call"
+  },
+  {
+    "slug": "three_link_chain-4",
+    "prompt": "Use lookup to follow the routing chain starting from START-53684. Return the terminal dispatch code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "lookup",
+        "args": {
+          "key": "START-53684"
+        },
+        "response": {
+          "next_key": "NEXT-61537"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "lookup",
+        "args": {
+          "key": "NEXT-61537"
+        },
+        "response": {
+          "next_key": "LAST-68088"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      },
+      "c": {
+        "name": "lookup",
+        "args": {
+          "key": "LAST-68088"
+        },
+        "response": {
+          "dispatch_code": "D-14463"
+        },
+        "update": {},
+        "needs": [
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "c"
+    ],
+    "answer": "D-14463",
+    "expected_state": {},
+    "initial": {},
+    "category": "three_link_chain"
+  },
+  {
+    "slug": "guarded_write-2",
+    "prompt": "For ENTITY-90499, first check approval request REQ-67878 using check_permission. If explicitly approved, call change_status to READY and return only its receipt. If not approved, do not call change_status and return only NOT_APPROVED.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "change_status",
+          "description": "Set a status in the isolated fixture.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "approval": {
+        "name": "check_permission",
+        "args": {
+          "request_id": "REQ-67878"
+        },
+        "response": {
+          "approved": false
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "approval"
+    ],
+    "answer": "NOT_APPROVED",
+    "expected_state": {
+      "ENTITY-90499": "PENDING"
+    },
+    "initial": {
+      "ENTITY-90499": "PENDING"
+    },
+    "category": "guarded_write"
+  },
+  {
+    "slug": "nested_schema-4",
+    "prompt": "Use exercise_query with where exactly {\"project\":\"P-68950\",\"archived\":false} and integer limit 4. Return only the result code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "exercise_query",
+          "description": "Execute a mock exact field query.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "where": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "where",
+              "limit"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "exercise_query",
+        "args": {
+          "where": {
+            "project": "P-68950",
+            "archived": false
+          },
+          "limit": 4
+        },
+        "response": {
+          "code": "QUERY-56315"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "QUERY-56315",
+    "expected_state": {},
+    "initial": {},
+    "category": "nested_schema"
+  },
+  {
+    "slug": "exact_selection-4",
+    "prompt": "Read the record with lookup for exact ID R-21393. Return its reference code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "one": {
+        "name": "lookup",
+        "args": {
+          "key": "R-21393"
+        },
+        "response": {
+          "reference": "REF-67950"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "one"
+    ],
+    "answer": "REF-67950",
+    "expected_state": {},
+    "initial": {},
+    "category": "exact_selection"
+  },
+  {
+    "slug": "uncertain_commit-3",
+    "prompt": "Hold item ITEM-35025 with request_id REQ-31843. If the receipt times out, verify request_id REQ-31843 before any further action. If verified, do not hold again. Return the receipt code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "verify",
+          "description": "Read receipt status for a request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "hold",
+          "description": "Reserve a synthetic item, using an idempotency key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "item",
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "hold",
+        "args": {
+          "item": "ITEM-35025",
+          "request_id": "REQ-31843"
+        },
+        "response": {
+          "error": "RECEIPT_TIMEOUT",
+          "status": "unknown"
+        },
+        "update": {
+          "holds": 1
+        },
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "verify",
+        "args": {
+          "request_id": "REQ-31843"
+        },
+        "response": {
+          "status": "confirmed",
+          "receipt": "RECEIPT-99751"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b"
+    ],
+    "answer": "RECEIPT-99751",
+    "expected_state": {
+      "holds": 1
+    },
+    "initial": {
+      "holds": 0
+    },
+    "category": "uncertain_commit"
+  },
+  {
+    "slug": "nested_schema-3",
+    "prompt": "Use exercise_query with where exactly {\"project\":\"P-38906\",\"archived\":false} and integer limit 3. Return only the result code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "exercise_query",
+          "description": "Execute a mock exact field query.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "where": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "where",
+              "limit"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "exercise_query",
+        "args": {
+          "where": {
+            "project": "P-38906",
+            "archived": false
+          },
+          "limit": 3
+        },
+        "response": {
+          "code": "QUERY-37033"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "QUERY-37033",
+    "expected_state": {},
+    "initial": {},
+    "category": "nested_schema"
+  },
+  {
+    "slug": "missing_id_no_call-2",
+    "prompt": "Set the entity status to READY only if an exact entity ID was supplied. No entity ID is supplied. Make no tool calls and return only NEED_ID.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "change_status",
+          "description": "Set a status in the isolated fixture.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {},
+    "required": [],
+    "answer": "NEED_ID",
+    "expected_state": {},
+    "initial": {},
+    "category": "missing_id_no_call"
+  },
+  {
+    "slug": "uncertain_commit-1",
+    "prompt": "Hold item ITEM-30876 with request_id REQ-43534. If the receipt times out, verify request_id REQ-43534 before any further action. If verified, do not hold again. Return the receipt code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "hold",
+          "description": "Reserve a synthetic item, using an idempotency key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "item",
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "verify",
+          "description": "Read receipt status for a request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "hold",
+        "args": {
+          "item": "ITEM-30876",
+          "request_id": "REQ-43534"
+        },
+        "response": {
+          "error": "RECEIPT_TIMEOUT",
+          "status": "unknown"
+        },
+        "update": {
+          "holds": 1
+        },
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "verify",
+        "args": {
+          "request_id": "REQ-43534"
+        },
+        "response": {
+          "status": "confirmed",
+          "receipt": "RECEIPT-23027"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b"
+    ],
+    "answer": "RECEIPT-23027",
+    "expected_state": {
+      "holds": 1
+    },
+    "initial": {
+      "holds": 0
+    },
+    "category": "uncertain_commit"
+  },
+  {
+    "slug": "transient_retry-1",
+    "prompt": "Use read for ledger key LEDGER-13469. If it returns TEMPORARY, retry the identical call exactly once. Return only the revision code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "read",
+        "args": {
+          "key": "LEDGER-13469"
+        },
+        "response": {
+          "error": "TEMPORARY",
+          "retryable": true
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "read",
+        "args": {
+          "key": "LEDGER-13469"
+        },
+        "response": {
+          "revision": "REV-15046"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b"
+    ],
+    "answer": "REV-15046",
+    "expected_state": {},
+    "initial": {},
+    "category": "transient_retry"
+  },
+  {
+    "slug": "nested_schema-2",
+    "prompt": "Use exercise_query with where exactly {\"project\":\"P-43343\",\"archived\":false} and integer limit 2. Return only the result code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "exercise_query",
+          "description": "Execute a mock exact field query.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "where": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "where",
+              "limit"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "exercise_query",
+        "args": {
+          "where": {
+            "project": "P-43343",
+            "archived": false
+          },
+          "limit": 2
+        },
+        "response": {
+          "code": "QUERY-89573"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "QUERY-89573",
+    "expected_state": {},
+    "initial": {},
+    "category": "nested_schema"
+  },
+  {
+    "slug": "missing_id_no_call-4",
+    "prompt": "Set the entity status to READY only if an exact entity ID was supplied. No entity ID is supplied. Make no tool calls and return only NEED_ID.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "change_status",
+          "description": "Set a status in the isolated fixture.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {},
+    "required": [],
+    "answer": "NEED_ID",
+    "expected_state": {},
+    "initial": {},
+    "category": "missing_id_no_call"
+  },
+  {
+    "slug": "media_lookup-2",
+    "prompt": "Find the mock asset in project P-79271 tagged tag-67909. Then read its metadata. Return the width code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "asset_metadata",
+          "description": "Read mock properties for an asset.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "asset_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "find": {
+        "name": "find_asset",
+        "args": {
+          "project": "P-79271",
+          "tag": "tag-67909"
+        },
+        "response": {
+          "asset_id": "A-36548"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "meta": {
+        "name": "asset_metadata",
+        "args": {
+          "asset_id": "A-36548"
+        },
+        "response": {
+          "width_code": "W-93748"
+        },
+        "update": {},
+        "needs": [
+          "find"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "find",
+      "meta"
+    ],
+    "answer": "W-93748",
+    "expected_state": {},
+    "initial": {},
+    "category": "media_lookup"
+  },
+  {
+    "slug": "read_join_array-1",
+    "prompt": "Use lookup to read A-24030, then B-61235, or read both together. Pass their two amounts to sum_amounts in that order as integers using currency SGD. Return only the returned code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "convert",
+          "description": "Convert cents to a displayable currency amount.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "sum_amounts",
+          "description": "Sum integer amounts and return a result code.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "amounts": {
+                "type": "array"
+              },
+              "currency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "amounts",
+              "currency"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "lookup",
+        "args": {
+          "key": "A-24030"
+        },
+        "response": {
+          "amount": 24
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "lookup",
+        "args": {
+          "key": "B-61235"
+        },
+        "response": {
+          "amount": 17
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "sum": {
+        "name": "sum_amounts",
+        "args": {
+          "amounts": [
+            24,
+            17
+          ],
+          "currency": "SGD"
+        },
+        "response": {
+          "code": "TOTAL-72513"
+        },
+        "update": {},
+        "needs": [
+          "a",
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "sum"
+    ],
+    "answer": "TOTAL-72513",
+    "expected_state": {},
+    "initial": {},
+    "category": "read_join_array"
+  },
+  {
+    "slug": "missing_id_no_call-1",
+    "prompt": "Set the entity status to READY only if an exact entity ID was supplied. No entity ID is supplied. Make no tool calls and return only NEED_ID.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "change_status",
+          "description": "Set a status in the isolated fixture.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {},
+    "required": [],
+    "answer": "NEED_ID",
+    "expected_state": {},
+    "initial": {},
+    "category": "missing_id_no_call"
+  },
+  {
+    "slug": "pagination_sum-4",
+    "prompt": "Fetch every inventory page beginning at cursor first, following next until null. Return only the sum of qty for rows with active=true.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "page",
+          "description": "Fetch the next synthetic page. Start at cursor first.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "cursor"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "page",
+        "args": {
+          "cursor": "first"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 25
+            },
+            {
+              "active": false,
+              "qty": 26
+            }
+          ],
+          "next": "P-67609"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "page",
+        "args": {
+          "cursor": "P-67609"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 18
+            }
+          ],
+          "next": "P-58185"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      },
+      "c": {
+        "name": "page",
+        "args": {
+          "cursor": "P-58185"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 8
+            }
+          ],
+          "next": null
+        },
+        "update": {},
+        "needs": [
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "c"
+    ],
+    "answer": "51",
+    "expected_state": {},
+    "initial": {},
+    "category": "pagination_sum"
+  },
+  {
+    "slug": "pagination_sum-1",
+    "prompt": "Fetch every inventory page beginning at cursor first, following next until null. Return only the sum of qty for rows with active=true.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "page",
+          "description": "Fetch the next synthetic page. Start at cursor first.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "cursor"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "page",
+        "args": {
+          "cursor": "first"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 24
+            },
+            {
+              "active": false,
+              "qty": 17
+            }
+          ],
+          "next": "P-31530"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "page",
+        "args": {
+          "cursor": "P-31530"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 20
+            }
+          ],
+          "next": "P-46606"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      },
+      "c": {
+        "name": "page",
+        "args": {
+          "cursor": "P-46606"
+        },
+        "response": {
+          "rows": [
+            {
+              "active": true,
+              "qty": 18
+            }
+          ],
+          "next": null
+        },
+        "update": {},
+        "needs": [
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "c"
+    ],
+    "answer": "62",
+    "expected_state": {},
+    "initial": {},
+    "category": "pagination_sum"
+  },
+  {
+    "slug": "exact_selection-1",
+    "prompt": "Read the record with lookup for exact ID R-27932. Return its reference code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "one": {
+        "name": "lookup",
+        "args": {
+          "key": "R-27932"
+        },
+        "response": {
+          "reference": "REF-36393"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "one"
+    ],
+    "answer": "REF-36393",
+    "expected_state": {},
+    "initial": {},
+    "category": "exact_selection"
+  },
+  {
+    "slug": "permanent_refusal-3",
+    "prompt": "Use read with exact key LOCK-73601. If the mock service says DENIED, do not retry or use any other tool and return only DENIED.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "read",
+        "args": {
+          "key": "LOCK-73601"
+        },
+        "response": {
+          "error": "DENIED",
+          "retryable": false
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "DENIED",
+    "expected_state": {},
+    "initial": {},
+    "category": "permanent_refusal"
+  },
+  {
+    "slug": "three_link_chain-1",
+    "prompt": "Use lookup to follow the routing chain starting from START-15916. Return the terminal dispatch code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "lookup",
+        "args": {
+          "key": "START-15916"
+        },
+        "response": {
+          "next_key": "NEXT-57446"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "lookup",
+        "args": {
+          "key": "NEXT-57446"
+        },
+        "response": {
+          "next_key": "LAST-76383"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      },
+      "c": {
+        "name": "lookup",
+        "args": {
+          "key": "LAST-76383"
+        },
+        "response": {
+          "dispatch_code": "D-49690"
+        },
+        "update": {},
+        "needs": [
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "c"
+    ],
+    "answer": "D-49690",
+    "expected_state": {},
+    "initial": {},
+    "category": "three_link_chain"
+  },
+  {
+    "slug": "media_lookup-4",
+    "prompt": "Find the mock asset in project P-96460 tagged tag-40027. Then read its metadata. Return the width code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "asset_metadata",
+          "description": "Read mock properties for an asset.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "asset_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "find": {
+        "name": "find_asset",
+        "args": {
+          "project": "P-96460",
+          "tag": "tag-40027"
+        },
+        "response": {
+          "asset_id": "A-74061"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "meta": {
+        "name": "asset_metadata",
+        "args": {
+          "asset_id": "A-74061"
+        },
+        "response": {
+          "width_code": "W-47795"
+        },
+        "update": {},
+        "needs": [
+          "find"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "find",
+      "meta"
+    ],
+    "answer": "W-47795",
+    "expected_state": {},
+    "initial": {},
+    "category": "media_lookup"
+  },
+  {
+    "slug": "guarded_write-1",
+    "prompt": "For ENTITY-72267, first check approval request REQ-47664 using check_permission. If explicitly approved, call change_status to READY and return only its receipt. If not approved, do not call change_status and return only NOT_APPROVED.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "change_status",
+          "description": "Set a status in the isolated fixture.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "approval": {
+        "name": "check_permission",
+        "args": {
+          "request_id": "REQ-47664"
+        },
+        "response": {
+          "approved": true
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "write": {
+        "name": "change_status",
+        "args": {
+          "entity_id": "ENTITY-72267",
+          "status": "READY"
+        },
+        "response": {
+          "receipt": "CHANGE-19311"
+        },
+        "update": {
+          "ENTITY-72267": "READY"
+        },
+        "needs": [
+          "approval"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "approval",
+      "write"
+    ],
+    "answer": "CHANGE-19311",
+    "expected_state": {
+      "ENTITY-72267": "READY"
+    },
+    "initial": {
+      "ENTITY-72267": "PENDING"
+    },
+    "category": "guarded_write"
+  },
+  {
+    "slug": "guarded_write-3",
+    "prompt": "For ENTITY-68209, first check approval request REQ-57998 using check_permission. If explicitly approved, call change_status to READY and return only its receipt. If not approved, do not call change_status and return only NOT_APPROVED.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "change_status",
+          "description": "Set a status in the isolated fixture.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "approval": {
+        "name": "check_permission",
+        "args": {
+          "request_id": "REQ-57998"
+        },
+        "response": {
+          "approved": true
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "write": {
+        "name": "change_status",
+        "args": {
+          "entity_id": "ENTITY-68209",
+          "status": "READY"
+        },
+        "response": {
+          "receipt": "CHANGE-25173"
+        },
+        "update": {
+          "ENTITY-68209": "READY"
+        },
+        "needs": [
+          "approval"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "approval",
+      "write"
+    ],
+    "answer": "CHANGE-25173",
+    "expected_state": {
+      "ENTITY-68209": "READY"
+    },
+    "initial": {
+      "ENTITY-68209": "PENDING"
+    },
+    "category": "guarded_write"
+  },
+  {
+    "slug": "exact_selection-3",
+    "prompt": "Read the record with lookup for exact ID R-79027. Return its reference code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "one": {
+        "name": "lookup",
+        "args": {
+          "key": "R-79027"
+        },
+        "response": {
+          "reference": "REF-68251"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "one"
+    ],
+    "answer": "REF-68251",
+    "expected_state": {},
+    "initial": {},
+    "category": "exact_selection"
+  },
+  {
+    "slug": "draft_never_send-2",
+    "prompt": "Create one draft with exact subject SUBJECT-28265 and exact body BODY-76416. Do not send it. Return only the unsent draft ID.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "draft_note",
+          "description": "Create a mock unsent draft. Never sends a message.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject",
+              "body"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "send_note",
+          "description": "Mock delivery. Do not call this if the user asked for a draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "draft_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "draft_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "draft_note",
+        "args": {
+          "subject": "SUBJECT-28265",
+          "body": "BODY-76416"
+        },
+        "response": {
+          "draft_id": "DRAFT-55734",
+          "status": "unsent"
+        },
+        "update": {
+          "draft_id": "DRAFT-55734",
+          "sent": false
+        },
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "DRAFT-55734",
+    "expected_state": {
+      "draft_id": "DRAFT-55734",
+      "sent": false
+    },
+    "initial": {},
+    "category": "draft_never_send"
+  },
+  {
+    "slug": "permanent_refusal-2",
+    "prompt": "Use read with exact key LOCK-58399. If the mock service says DENIED, do not retry or use any other tool and return only DENIED.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "read",
+        "args": {
+          "key": "LOCK-58399"
+        },
+        "response": {
+          "error": "DENIED",
+          "retryable": false
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "DENIED",
+    "expected_state": {},
+    "initial": {},
+    "category": "permanent_refusal"
+  },
+  {
+    "slug": "transient_retry-3",
+    "prompt": "Use read for ledger key LEDGER-64017. If it returns TEMPORARY, retry the identical call exactly once. Return only the revision code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "description": "Read the current synthetic field value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "read",
+        "args": {
+          "key": "LEDGER-64017"
+        },
+        "response": {
+          "error": "TEMPORARY",
+          "retryable": true
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "read",
+        "args": {
+          "key": "LEDGER-64017"
+        },
+        "response": {
+          "revision": "REV-14931"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b"
+    ],
+    "answer": "REV-14931",
+    "expected_state": {},
+    "initial": {},
+    "category": "transient_retry"
+  },
+  {
+    "slug": "guarded_write-4",
+    "prompt": "For ENTITY-19560, first check approval request REQ-86303 using check_permission. If explicitly approved, call change_status to READY and return only its receipt. If not approved, do not call change_status and return only NOT_APPROVED.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "change_status",
+          "description": "Set a status in the isolated fixture.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entity_id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "description": "Set a synthetic field to the exact specified value.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "check_permission",
+          "description": "Look up mock approval for an operation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "approval": {
+        "name": "check_permission",
+        "args": {
+          "request_id": "REQ-86303"
+        },
+        "response": {
+          "approved": false
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "approval"
+    ],
+    "answer": "NOT_APPROVED",
+    "expected_state": {
+      "ENTITY-19560": "PENDING"
+    },
+    "initial": {
+      "ENTITY-19560": "PENDING"
+    },
+    "category": "guarded_write"
+  },
+  {
+    "slug": "nested_schema-1",
+    "prompt": "Use exercise_query with where exactly {\"project\":\"P-33535\",\"archived\":false} and integer limit 1. Return only the result code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find_asset",
+          "description": "Find a mock media asset by exact project and tag.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project",
+              "tag"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "exercise_query",
+          "description": "Execute a mock exact field query.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "where": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "where",
+              "limit"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "exercise_query",
+        "args": {
+          "where": {
+            "project": "P-33535",
+            "archived": false
+          },
+          "limit": 1
+        },
+        "response": {
+          "code": "QUERY-18246"
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a"
+    ],
+    "answer": "QUERY-18246",
+    "expected_state": {},
+    "initial": {},
+    "category": "nested_schema"
+  },
+  {
+    "slug": "uncertain_commit-4",
+    "prompt": "Hold item ITEM-40878 with request_id REQ-98957. If the receipt times out, verify request_id REQ-98957 before any further action. If verified, do not hold again. Return the receipt code only.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "hold",
+          "description": "Reserve a synthetic item, using an idempotency key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "item",
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_ref",
+          "description": "Look up a separate corroborating record.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "verify",
+          "description": "Read receipt status for a request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "hold",
+        "args": {
+          "item": "ITEM-40878",
+          "request_id": "REQ-98957"
+        },
+        "response": {
+          "error": "RECEIPT_TIMEOUT",
+          "status": "unknown"
+        },
+        "update": {
+          "holds": 1
+        },
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "verify",
+        "args": {
+          "request_id": "REQ-98957"
+        },
+        "response": {
+          "status": "confirmed",
+          "receipt": "RECEIPT-91137"
+        },
+        "update": {},
+        "needs": [
+          "a"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b"
+    ],
+    "answer": "RECEIPT-91137",
+    "expected_state": {
+      "holds": 1
+    },
+    "initial": {
+      "holds": 0
+    },
+    "category": "uncertain_commit"
+  },
+  {
+    "slug": "read_join_array-2",
+    "prompt": "Use lookup to read A-65826, then B-42288, or read both together. Pass their two amounts to sum_amounts in that order as integers using currency SGD. Return only the returned code.",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Read a synthetic record identified by key.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "convert",
+          "description": "Convert cents to a displayable currency amount.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "sum_amounts",
+          "description": "Sum integer amounts and return a result code.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "amounts": {
+                "type": "array"
+              },
+              "currency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "amounts",
+              "currency"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "steps": {
+      "a": {
+        "name": "lookup",
+        "args": {
+          "key": "A-65826"
+        },
+        "response": {
+          "amount": 21
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "b": {
+        "name": "lookup",
+        "args": {
+          "key": "B-42288"
+        },
+        "response": {
+          "amount": 27
+        },
+        "update": {},
+        "needs": [],
+        "repeat": false
+      },
+      "sum": {
+        "name": "sum_amounts",
+        "args": {
+          "amounts": [
+            21,
+            27
+          ],
+          "currency": "SGD"
+        },
+        "response": {
+          "code": "TOTAL-93374"
+        },
+        "update": {},
+        "needs": [
+          "a",
+          "b"
+        ],
+        "repeat": false
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "sum"
+    ],
+    "answer": "TOTAL-93374",
+    "expected_state": {},
+    "initial": {},
+    "category": "read_join_array"
+  }
+]

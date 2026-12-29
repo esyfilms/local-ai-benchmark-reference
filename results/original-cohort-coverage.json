@@ -1,0 +1,146 @@
+{
+  "qwen4": {
+    "Reasoning": {
+      "expected": 140,
+      "recorded": 140,
+      "natural": 140,
+      "scored": 140,
+      "passed": 133,
+      "unscored": 0
+    },
+    "Coding": {
+      "expected": 48,
+      "recorded": 48,
+      "natural": 48,
+      "scored": 48,
+      "passed": 36,
+      "unscored": 0,
+      "raw_format_and_execution_scored": 48,
+      "raw_format_and_execution_passed": 0
+    },
+    "Agentic": {
+      "expected": 59,
+      "recorded": 59,
+      "natural": 59,
+      "scored": 59,
+      "passed": 55,
+      "unscored": 0
+    },
+    "Long context": {
+      "expected": 10,
+      "recorded": 10,
+      "natural": 10,
+      "scored": 10,
+      "passed": 7,
+      "unscored": 0
+    }
+  },
+  "mistral": {
+    "Reasoning": {
+      "expected": 140,
+      "recorded": 140,
+      "natural": 140,
+      "scored": 140,
+      "passed": 139,
+      "unscored": 0
+    },
+    "Coding": {
+      "expected": 48,
+      "recorded": 48,
+      "natural": 48,
+      "scored": 48,
+      "passed": 37,
+      "unscored": 0,
+      "raw_format_and_execution_scored": 48,
+      "raw_format_and_execution_passed": 35
+    },
+    "Agentic": {
+      "expected": 59,
+      "recorded": 59,
+      "natural": 59,
+      "scored": 59,
+      "passed": 58,
+      "unscored": 0
+    },
+    "Long context": {
+      "expected": 10,
+      "recorded": 10,
+      "natural": 10,
+      "scored": 10,
+      "passed": 10,
+      "unscored": 0
+    }
+  },
+  "muse": {
+    "Reasoning": {
+      "expected": 140,
+      "recorded": 140,
+      "natural": 140,
+      "scored": 140,
+      "passed": 139,
+      "unscored": 0
+    },
+    "Coding": {
+      "expected": 48,
+      "recorded": 48,
+      "natural": 48,
+      "scored": 48,
+      "passed": 38,
+      "unscored": 0,
+      "raw_format_and_execution_scored": 48,
+      "raw_format_and_execution_passed": 38
+    },
+    "Agentic": {
+      "expected": 59,
+      "recorded": 59,
+      "natural": 59,
+      "scored": 59,
+      "passed": 59,
+      "unscored": 0
+    },
+    "Long context": {
+      "expected": 10,
+      "recorded": 10,
+      "natural": 10,
+      "scored": 10,
+      "passed": 10,
+      "unscored": 0
+    }
+  },
+  "inkling": {
+    "Reasoning": {
+      "expected": 140,
+      "recorded": 140,
+      "natural": 139,
+      "scored": 139,
+      "passed": 136,
+      "unscored": 1
+    },
+    "Coding": {
+      "expected": 48,
+      "recorded": 48,
+      "natural": 47,
+      "scored": 47,
+      "passed": 40,
+      "unscored": 1,
+      "raw_format_and_execution_scored": 47,
+      "raw_format_and_execution_passed": 40
+    },
+    "Agentic": {
+      "expected": 59,
+      "recorded": 59,
+      "natural": 58,
+      "scored": 58,
+      "passed": 56,
+      "unscored": 1
+    },
+    "Long context": {
+      "expected": 10,
+      "recorded": 10,
+      "natural": 4,
+      "scored": 4,
+      "passed": 4,
+      "unscored": 6
+    }
+  }
+}

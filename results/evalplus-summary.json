@@ -1,0 +1,81 @@
+{
+  "qwen4": {
+    "raw": 0,
+    "sanitized": 36,
+    "graded": 48,
+    "planned": 48,
+    "cutoffs": []
+  },
+  "mistral": {
+    "raw": 35,
+    "sanitized": 37,
+    "graded": 48,
+    "planned": 48,
+    "cutoffs": []
+  },
+  "muse": {
+    "raw": 38,
+    "sanitized": 38,
+    "graded": 48,
+    "planned": 48,
+    "cutoffs": []
+  },
+  "inkling": {
+    "raw": 40,
+    "sanitized": 40,
+    "graded": 47,
+    "planned": 48,
+    "cutoffs": [
+      "Mbpp/765"
+    ]
+  },
+  "stable193-qwen4": {
+    "raw": 0,
+    "sanitized": 37,
+    "graded": 48,
+    "planned": 48,
+    "cutoffs": []
+  },
+  "stable193-mistral": {
+    "raw": 37,
+    "sanitized": 37,
+    "graded": 48,
+    "planned": 48,
+    "cutoffs": []
+  },
+  "coding_pairs": {
+    "qwen4__mistral": {
+      "both_correct": 35,
+      "median_a_s": 4.4023358329432085,
+      "median_b_s": 13.442351916921325,
+      "median_paired_ratio": 3.054935884916818,
+      "median_a_decode_tps": 46.62519217431026,
+      "median_b_decode_tps": 16.017667273304554
+    },
+    "qwen4__muse": {
+      "both_correct": 35,
+      "median_a_s": 4.631743166944943,
+      "median_b_s": 3.4307034160010517,
+      "median_paired_ratio": 0.6706659812022305,
+      "median_a_decode_tps": 46.62519217431026,
+      "median_b_decode_tps": 63.627413450321136
+    },
+    "qwen4__inkling": {
+      "both_correct": 35,
+      "median_a_s": 4.4023358329432085,
+      "median_b_s": 26.356417125090957,
+      "median_paired_ratio": 4.739868513977904,
+      "median_a_decode_tps": 46.98815521901851,
+      "median_b_decode_tps": 12.463560623986623
+    },
+    "stable193-qwen4__stable193-mistral": {
+      "both_correct": 34,
+      "median_a_s": 3.766984395449981,
+      "median_b_s": 10.681323374970816,
+      "median_paired_ratio": 2.9757404889012737,
+      "median_a_decode_tps": 56.628810121897445,
+      "median_b_decode_tps": 20.583457287422853
+    }
+  },
+  "evidence": "Every complete raw and sanitized grade linked to exact recorded model response, official sanitized provenance, frozen task prompt IDs. Base+Plus strict pass. Cutoffs unscored."
+}

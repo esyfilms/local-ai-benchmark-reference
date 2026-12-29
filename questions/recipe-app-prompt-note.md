@@ -1,0 +1,3 @@
+# Prompt provenance
+
+The text file is the original core assignment. The original complete 10,229-character prompt also appended shared frontend design guidance (visual hierarchy, restrained editorial presentation, responsiveness, accessibility, purposeful motion and avoidance of generic card UI). The guidance was identical for all models. The appendix is not mirrored; the full original prompt SHA-256 is `c79f4d12dcdbfc3b843a40a068da6c73641e5a484cec4792e9870d2f55fdd935`. Thus the released brief is a transparent, not byte-identical, subset of the full prompt. The primary analysis scores only first submissions, without feedback. The prompt allowed later correction, but assisted revisions are reported separately.

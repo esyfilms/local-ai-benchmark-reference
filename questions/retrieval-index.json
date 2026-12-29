@@ -1,0 +1,202 @@
+[
+  {
+    "id": "ruler_adapted_4096_41",
+    "suite": "RULER-inspired long context",
+    "category": "Long context",
+    "nominal_context": 4096,
+    "seed": 41,
+    "max_tokens": 4096,
+    "prompt_sha256": "c5dbced1355298b69e4034d17051e19bc4209e56c63d4a2142de5700c130a87e",
+    "answer": {
+      "early": "e18a9261",
+      "middle": "d50caef9",
+      "late": "bb106980",
+      "terminal": "c890afe0",
+      "count": 4,
+      "sum": 170,
+      "input_cents": 147,
+      "fee_cents": 9,
+      "output_cents": 165
+    }
+  },
+  {
+    "id": "ruler_adapted_4096_149",
+    "suite": "RULER-inspired long context",
+    "category": "Long context",
+    "nominal_context": 4096,
+    "seed": 149,
+    "max_tokens": 4096,
+    "prompt_sha256": "5d4bbab333e75213d0737ff04173cffe21dbe9a347325b12213d34819dda60ff",
+    "answer": {
+      "early": "92341a02",
+      "middle": "991d93ba",
+      "late": "c070c540",
+      "terminal": "a2a9aac4",
+      "count": 4,
+      "sum": 106,
+      "input_cents": 149,
+      "fee_cents": 6,
+      "output_cents": 161
+    }
+  },
+  {
+    "id": "ruler_adapted_16384_41",
+    "suite": "RULER-inspired long context",
+    "category": "Long context",
+    "nominal_context": 16384,
+    "seed": 41,
+    "max_tokens": 4096,
+    "prompt_sha256": "b025756cc816595607db25c7587a5018f2e8d5e0987a041b97dcfbe7134800e7",
+    "answer": {
+      "early": "e18a9261",
+      "middle": "d50caef9",
+      "late": "bb106980",
+      "terminal": "c890afe0",
+      "count": 4,
+      "sum": 170,
+      "input_cents": 147,
+      "fee_cents": 9,
+      "output_cents": 165
+    }
+  },
+  {
+    "id": "ruler_adapted_16384_149",
+    "suite": "RULER-inspired long context",
+    "category": "Long context",
+    "nominal_context": 16384,
+    "seed": 149,
+    "max_tokens": 4096,
+    "prompt_sha256": "b492816b830c58b8c9785215e8771dc439660310a418f02fd1cfe8c8dda06cd9",
+    "answer": {
+      "early": "92341a02",
+      "middle": "991d93ba",
+      "late": "c070c540",
+      "terminal": "a2a9aac4",
+      "count": 4,
+      "sum": 106,
+      "input_cents": 149,
+      "fee_cents": 6,
+      "output_cents": 161
+    }
+  },
+  {
+    "id": "ruler_adapted_32768_41",
+    "suite": "RULER-inspired long context",
+    "category": "Long context",
+    "nominal_context": 32768,
+    "seed": 41,
+    "max_tokens": 4096,
+    "prompt_sha256": "88d8993354592034cc38cab749e68e03d9e8fe211ac7c6fb46d07cdf98b776e6",
+    "answer": {
+      "early": "e18a9261",
+      "middle": "d50caef9",
+      "late": "bb106980",
+      "terminal": "c890afe0",
+      "count": 4,
+      "sum": 170,
+      "input_cents": 147,
+      "fee_cents": 9,
+      "output_cents": 165
+    }
+  },
+  {
+    "id": "ruler_adapted_32768_149",
+    "suite": "RULER-inspired long context",
+    "category": "Long context",
+    "nominal_context": 32768,
+    "seed": 149,
+    "max_tokens": 4096,
+    "prompt_sha256": "6cad40d675ed96a877df95b954550ef5cf37f7f513f6cd4ff865b51a0b05be7d",
+    "answer": {
+      "early": "92341a02",
+      "middle": "991d93ba",
+      "late": "c070c540",
+      "terminal": "a2a9aac4",
+      "count": 4,
+      "sum": 106,
+      "input_cents": 149,
+      "fee_cents": 6,
+      "output_cents": 161
+    }
+  },
+  {
+    "id": "ruler_adapted_65536_41",
+    "suite": "RULER-inspired long context",
+    "category": "Long context",
+    "nominal_context": 65536,
+    "seed": 41,
+    "max_tokens": 4096,
+    "prompt_sha256": "a38f12d9baf31e6dce766d5ae2b1007bf0910df09d8973275399cbab65497652",
+    "answer": {
+      "early": "e18a9261",
+      "middle": "d50caef9",
+      "late": "bb106980",
+      "terminal": "c890afe0",
+      "count": 4,
+      "sum": 170,
+      "input_cents": 147,
+      "fee_cents": 9,
+      "output_cents": 165
+    }
+  },
+  {
+    "id": "ruler_adapted_65536_149",
+    "suite": "RULER-inspired long context",
+    "category": "Long context",
+    "nominal_context": 65536,
+    "seed": 149,
+    "max_tokens": 4096,
+    "prompt_sha256": "a02d11d305b2a4517e947e3622e24f2c6f89d5a92ead39fa9dbaeb5d9236e628",
+    "answer": {
+      "early": "92341a02",
+      "middle": "991d93ba",
+      "late": "c070c540",
+      "terminal": "a2a9aac4",
+      "count": 4,
+      "sum": 106,
+      "input_cents": 149,
+      "fee_cents": 6,
+      "output_cents": 161
+    }
+  },
+  {
+    "id": "ruler_adapted_126976_41",
+    "suite": "RULER-inspired long context",
+    "category": "Long context",
+    "nominal_context": 126976,
+    "seed": 41,
+    "max_tokens": 4096,
+    "prompt_sha256": "1190f818129ad7e469c229fc9e2ba7dbfc9d5afde2165883c37417a35c1d0ac7",
+    "answer": {
+      "early": "e18a9261",
+      "middle": "d50caef9",
+      "late": "bb106980",
+      "terminal": "c890afe0",
+      "count": 4,
+      "sum": 170,
+      "input_cents": 147,
+      "fee_cents": 9,
+      "output_cents": 165
+    }
+  },
+  {
+    "id": "ruler_adapted_126976_149",
+    "suite": "RULER-inspired long context",
+    "category": "Long context",
+    "nominal_context": 126976,
+    "seed": 149,
+    "max_tokens": 4096,
+    "prompt_sha256": "2da84bb286ec7cc0e5b0770929a53c7010a5d67277cf66a93da65315039a55b3",
+    "answer": {
+      "early": "92341a02",
+      "middle": "991d93ba",
+      "late": "c070c540",
+      "terminal": "a2a9aac4",
+      "count": 4,
+      "sum": 106,
+      "input_cents": 149,
+      "fee_cents": 6,
+      "output_cents": 161
+    }
+  }
+]
